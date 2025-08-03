@@ -1,0 +1,139 @@
+<div class="solutions-container">
+  <div class="header">
+    <h1>Technology Solutions</h1>
+    <p>Explore our comprehensive catalog of technology solutions</p>
+    <button class="new-solution-btn" (click)="openNewSolutionForm()">
+      <span class="btn-icon">+</span>
+      Add New Solution
+    </button>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <div class="search-container">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInputChange()"
+        placeholder="Search solutions by name or description..."
+        class="search-input"
+      />
+      <button
+        *ngIf="searchQuery || selectedCategory"
+        (click)="clearSearch()"
+        class="clear-search-btn"
+        title="Clear search"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="filter-container">
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="onCategoryChange()"
+        class="category-filter"
+      >
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category._id">
+          {{ category.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading || isSearching" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>{{ isSearching ? "Searching solutions..." : "Loading solutions..." }}</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-container">
+    <div class="success-message">
+      <p>{{ successMessage }}</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <div class="error-message">
+      <p>{{ error }}</p>
+      <button (click)="loadSolutions()" class="retry-button">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Solutions List -->
+  <div *ngIf="!loading && !error" class="solutions-grid">
+    <div *ngFor="let solution of solutions" class="solution-card">
+      <div class="solution-header">
+        <h3 class="solution-name">{{ solution.name }}</h3>
+        <span class="solution-year">{{ solution.releaseYear }}</span>
+      </div>
+
+      <p class="solution-description">{{ solution.description }}</p>
+
+      <div class="solution-details">
+        <div class="detail-item">
+          <span class="label">Category:</span>
+          <span class="value">{{ getCategoryName(solution.category) }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Release Year:</span>
+          <span class="value">{{ solution.releaseYear }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Versions:</span>
+          <div class="versions-list">
+            <span *ngFor="let version of solution.versions" class="version-tag">
+              {{ version }}
+            </span>
+          </div>
+        </div>
+
+        <div
+          class="detail-item"
+          *ngIf="solution.competitors && solution.competitors.length > 0"
+        >
+          <span class="label">Competitors:</span>
+          <div class="competitors-list">
+            <span
+              *ngFor="
+                let competitor of getCompetitorNames(solution.competitors)
+              "
+              class="competitor-tag"
+            >
+              {{ competitor }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-actions">
+        <button
+          (click)="openUrl(solution.url)"
+          class="visit-button"
+          [disabled]="!solution.url"
+        >
+          Visit Website
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && solutions.length === 0" class="empty-state">
+    <p>No solutions found.</p>
+  </div>
+
+  <!-- Solution Form Modal -->
+  <app-solution-form
+    [isVisible]="showForm"
+    [loading]="formLoading"
+    (save)="onSaveSolution($event)"
+    (cancel)="onCancelForm()"
+  >
+  </app-solution-form>
+</div>

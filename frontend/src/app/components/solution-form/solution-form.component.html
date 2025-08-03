@@ -1,0 +1,258 @@
+<div class="modal-overlay" *ngIf="isVisible" (click)="onCancel()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Add New Solution</h2>
+      <button class="close-button" (click)="onCancel()">&times;</button>
+    </div>
+
+    <form
+      [formGroup]="solutionForm"
+      (ngSubmit)="onSubmit()"
+      class="solution-form"
+    >
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Enter solution name"
+          class="form-control"
+          [class.error]="
+            solutionForm.get('name')?.invalid &&
+            solutionForm.get('name')?.touched
+          "
+        />
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('name')?.invalid &&
+            solutionForm.get('name')?.touched
+          "
+        >
+          {{ getErrorMessage("name") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          placeholder="Enter solution description"
+          class="form-control"
+          rows="3"
+          [class.error]="
+            solutionForm.get('description')?.invalid &&
+            solutionForm.get('description')?.touched
+          "
+        ></textarea>
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('description')?.invalid &&
+            solutionForm.get('description')?.touched
+          "
+        >
+          {{ getErrorMessage("description") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category *</label>
+        <select
+          id="category"
+          formControlName="category"
+          class="form-control"
+          [class.error]="
+            solutionForm.get('category')?.invalid &&
+            solutionForm.get('category')?.touched
+          "
+          [disabled]="categoriesLoading"
+        >
+          <option value="">Select a category</option>
+          <option *ngFor="let category of categories" [value]="category._id">
+            {{ category.name }}
+          </option>
+        </select>
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('category')?.invalid &&
+            solutionForm.get('category')?.touched
+          "
+        >
+          {{ getErrorMessage("category") }}
+        </div>
+        <div *ngIf="categoriesLoading" class="loading-text">
+          Loading categories...
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="url">Website URL *</label>
+        <input
+          id="url"
+          type="url"
+          formControlName="url"
+          placeholder="https://example.com"
+          class="form-control"
+          [class.error]="
+            solutionForm.get('url')?.invalid && solutionForm.get('url')?.touched
+          "
+        />
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('url')?.invalid && solutionForm.get('url')?.touched
+          "
+        >
+          {{ getErrorMessage("url") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="releaseYear">Release Year *</label>
+        <input
+          id="releaseYear"
+          type="number"
+          formControlName="releaseYear"
+          placeholder="2024"
+          class="form-control"
+          [class.error]="
+            solutionForm.get('releaseYear')?.invalid &&
+            solutionForm.get('releaseYear')?.touched
+          "
+        />
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('releaseYear')?.invalid &&
+            solutionForm.get('releaseYear')?.touched
+          "
+        >
+          {{ getErrorMessage("releaseYear") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Versions *</label>
+        <div class="version-input-container">
+          <input
+            type="text"
+            formControlName="versionInput"
+            placeholder="Enter version (e.g., 1.0.0)"
+            class="form-control version-input"
+            (keyup.enter)="addVersion()"
+          />
+          <button type="button" class="add-version-btn" (click)="addVersion()">
+            Add
+          </button>
+        </div>
+
+        <div class="versions-list" *ngIf="versions.length > 0">
+          <div
+            class="version-tag"
+            *ngFor="let version of versions; let i = index"
+          >
+            {{ version }}
+            <button
+              type="button"
+              class="remove-version-btn"
+              (click)="removeVersion(i)"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="error-message"
+          *ngIf="
+            solutionForm.get('versions')?.invalid &&
+            solutionForm.get('versions')?.touched
+          "
+        >
+          {{ getErrorMessage("versions") }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Competitors (Optional)</label>
+        <div class="competitor-input-container">
+          <select
+            class="form-control competitor-select"
+            #competitorSelect
+            (change)="addCompetitor(competitorSelect.value)"
+            [disabled]="solutionsLoading"
+          >
+            <option value="">Select a competitor</option>
+            <option
+              *ngFor="let solution of allSolutions"
+              [value]="solution._id"
+              [disabled]="isCompetitorDisabled(solution._id)"
+            >
+              {{ solution.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="competitors-list" *ngIf="selectedCompetitors.length > 0">
+          <div
+            class="competitor-tag"
+            *ngFor="let competitorId of selectedCompetitors"
+          >
+            {{ getCompetitorName(competitorId) }}
+            <button
+              type="button"
+              class="remove-competitor-btn"
+              (click)="removeCompetitor(competitorId)"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="solutionsLoading" class="loading-text">
+          Loading solutions...
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="onCancel()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="!isFormValid() || loading"
+        >
+          <span *ngIf="loading" class="loading-spinner-small"></span>
+          {{ loading ? "Saving..." : "Save Solution" }}
+          <span
+            *ngIf="!isFormValid()"
+            style="margin-left: 0.5rem; font-size: 0.75rem"
+            >(Form invalid)</span
+          >
+        </button>
+      </div>
+
+      <!-- Debug information -->
+      <div
+        *ngIf="solutionForm.invalid"
+        style="
+          margin-top: 1rem;
+          padding: 1rem;
+          background: #f8f9fa;
+          border-radius: 6px;
+          font-size: 0.875rem;
+        "
+      >
+        <strong>Form validation errors:</strong>
+        <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem">
+          <li *ngFor="let error of getFormValidationErrors()">{{ error }}</li>
+        </ul>
+      </div>
+    </form>
+  </div>
+</div>
